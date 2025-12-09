@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Accounting System</title>
+</head>
+<body>
+  <h2>Journal Entry</h2>
+
+  <input type="date" id="date"><br>
+  <input type="text" id="voucher" placeholder="Voucher No"><br>
+  <input type="text" id="account" placeholder="Account Name"><br>
+  <input type="number" id="debit" placeholder="Debit"><br>
+  <input type="number" id="credit" placeholder="Credit"><br>
+  <input type="text" id="desc" placeholder="Description"><br><br>
+
+  <button onclick="save()">Save Entry</button>
+
+  <p id="msg"></p>
+
+<script>
+function save(){
+  google.script.run.withSuccessHandler(function(res){
+    document.getElementById("msg").innerText = res;
+  }).addJournalEntry(
+    document.getElementById("date").value,
+    document.getElementById("voucher").value,
+    document.getElementById("account").value,
+    document.getElementById("debit").value,
+    document.getElementById("credit").value,
+    document.getElementById("desc").value
+  );
+}
+</script>
+
+</body>
+</html>
