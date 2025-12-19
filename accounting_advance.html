@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>Accounting Quiz (Colorful) | হিসাববিজ্ঞান কুইজ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    /* Color system */
+    :root{
+      --bg: #f7fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #d1d5db;
+
+      --primary: #2563eb;   /* blue */
+      --success: #16a34a;   /* green */
+      --warning: #f59e0b;   /* amber */
+      --danger: #ef4444;    /* red */
+      --accent: #9333ea;    /* violet */
+
+      --shadow: 0 10px 24px rgba(15,23,42,.08);
+
+      /* Card background colors */
+      --card-header: #0ea5e9;    /* cyan header */
+      --card-header-ink: #05283a;
+
+      --card-question: #d1fae5;  /* mint */
+      --card-entry:    #fde68a;  /* yellow */
+      --card-accounts: #e9d5ff;  /* lavender */
+      --card-journal:  #ffedd5;  /* peach */
+      --card-ledger:   #bae6fd;  /* sky */
+      --card-trial:    #fbcfe8;  /* pink */
+      --card-pl:       #bbf7d0;  /* green */
+      --card-bs:       #e5e7eb;  /* gray */
+      --card-surface:  #ffffff;  /* white base */
+    }
+
+    /* Base */
+    html, body { height: 100%; }
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, 'Noto Sans Bengali', sans-serif;
+      margin: 0;
+      background: linear-gradient(180deg, #f0f5ff 0%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    /* Container */
+    .shell {
+      max-width: 1280px;
+      margin: 16px auto 32px;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: linear-gradient(90deg, #06b6d4 0%, var(--card-header) 100%);
+      color: var(--card-header-ink);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .brand { font-weight: 800; letter-spacing: .2px; }
+    .sub { color: #083344; font-weight: 600; }
+
+    /* Level bar */
+    .bar {
+      display:flex; flex-wrap:wrap; gap: 12px; align-items:center;
+      background: var(--card-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      margin-top: 16px;
+    }
+    .badge {
+      display:inline-flex; align-items:center; gap:8px; font-weight:700;
+      padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: #eef2ff; color: #1e40af;
+    }
+    .badge.timer { background:#fee2e2; color:#7f1d1d; border-color:#fecaca; }
+    .badge.streak { background:#dcfce7; color:#064e3b; border-color:#bbf7d0; }
+    .badge.msg { background:#fef3c7; color:#7c2d12; border-color:#fde68a; }
+
+    /* Grid */
+    .grid {
+      display:grid; gap: 16px; margin-top: 16px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 900px) {
+      .grid { grid-template-columns: 1.15fr 1fr; }
+    }
+
+    /* Card styles */
+    .card {
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .card h2, .card h3 { margin: 6px 0 10px; }
+    .card.question { background: var(--card-question); }
+    .card.entry    { background: var(--card-entry); }
+    .card.accounts { background: var(--card-accounts); }
+    .card.journal  { background: var(--card-journal); }
+    .card.ledger   { background: var(--card-ledger); }
+    .card.trial    { background: var(--card-trial); }
+    .card.pl       { background: var(--card-pl); }
+    .card.bs       { background: var(--card-bs); }
+
+    /* Controls */
+    .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    .stack { display:flex; flex-direction:column; gap:8px; }
+    label { font-weight:700; font-size:0.95rem; }
+    select, input[type="text"], input[type="number"], input[type="date"] {
+      width: 100%; max-width: 380px;
+      padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff; color: var(--text);
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(147,51,234,0.25); }
+
+    .btn {
+      display:inline-flex; align-items:center; gap:8px;
+      border:none; border-radius:10px; padding:10px 14px; cursor:pointer; font-weight:700;
+      transition: transform .06s ease, box-shadow .12s ease, opacity .15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #eef2ff; box-shadow: 0 8px 20px rgba(37,99,235,.25); }
+    .btn-success { background: var(--success); color: #052e1a; box-shadow: 0 8px 20px rgba(22,163,74,.22); }
+    .btn-ghost   { background: #ffffff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger  { background: var(--danger); color: #fee2e2; }
+    .btn-accent  { background: var(--accent); color: #f5f3ff; }
+
+    /* Tables */
+    table { width:100%; border-collapse: collapse; margin-top:12px; }
+    th, td { border: 1px solid var(--border); padding: 10px; text-align: center; background: rgba(255,255,255,0.6); }
+    th { background: rgba(255,255,255,0.9); font-weight:800; }
+    .highlight { animation: glow 900ms ease-out; }
+    @keyframes glow {
+      0% { background:#cffafe; }
+      100% { background: rgba(255,255,255,0.6); }
+    }
+
+    /* Notes */
+    .note { color: var(--muted); font-size: 0.95rem; margin-top: 8px; }
+
+    /* Accessibility */
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+    /* Mobile adjustments */
+    @media (max-width: 599px) {
+      .shell { padding: 0 12px; }
+      .header { flex-direction: column; align-items: flex-start; }
+      select, input { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+
+    <!-- Header -->
+    <div class="header" role="banner" aria-label="App header">
+      <div>
+        <div class="brand">Accounting Quiz App <small>| হিসাববিজ্ঞান কুইজ</small></div>
+        <div class="sub">Journal → Ledger → Trial Balance → P&L → Balance Sheet</div>
+      </div>
+      <div class="row" aria-label="Global controls">
+        <button class="btn btn-ghost" onclick="restartLevel()" title="Ctrl+R">↻ Restart</button>
+        <button class="btn btn-accent" onclick="nextQuestion()" title="N">Next Question</button>
+      </div>
+    </div>
+
+    <!-- Level and Status -->
+    <div class="bar" aria-label="Level and status">
+      <div class="row">
+        <label class="sr-only" for="levelSelect">Level select</label>
+        <select id="levelSelect" onchange="switchLevel()" aria-label="Select level">
+          <option value="Beginner">Beginner | বিগিনার</option>
+          <option value="Advanced">Advanced | অ্যাডভান্সড</option>
+        </select>
+        <button class="btn btn-ghost" onclick="applyQuestionDefaults()" id="autoFillBtn">Auto-fill Form | ফর্ম অটো-ফিল</button>
+      </div>
+      <div class="row" aria-live="polite">
+        <span class="badge streak">Streak: <strong id="streakCount">0</strong></span>
+        <span class="badge msg" id="streakMsg">-</span>
+        <span class="badge timer">Timer: <strong id="timerDisplay">—</strong></span>
+      </div>
+      <p class="note">Beginner: Auto-fill available. Advanced: No auto-fill + 60s timer. | বিগিনার: অটো-ফিল থাকবে। অ্যাডভান্সড: অটো-ফিল নেই + ৬০ সেকেন্ড টাইমার।</p>
+    </div>
+
+    <!-- Grid -->
+    <div class="grid" role="main">
+
+      <!-- Left column -->
+      <div class="stack">
+
+        <!-- Question -->
+        <div class="card question" aria-label="Question">
+          <h2>Question | প্রশ্ন</h2>
+          <p id="questionText" class="note"></p>
+          <div class="row">
+            <button class="btn btn-primary" onclick="nextQuestion()" title="N">Next Question | পরবর্তী প্রশ্ন</button>
+          </div>
+          <p class="note">Each level has 100 questions (demo uses 3). | প্রতি লেভেলে ১০০ প্রশ্ন (ডেমোতে ৩)।</p>
+        </div>
+
+        <!-- Entry -->
+        <div class="card entry" aria-label="Entry form">
+          <h2>New journal entry | নতুন জার্নাল এন্ট্রি</h2>
+          <div class="stack">
+            <div class="row">
+              <div class="stack">
+                <label for="debit">Debit account | ডেবিট অ্যাকাউন্ট</label>
+                <select id="debit" aria-label="Debit account">
+                  <option value="">-- Select | নির্বাচন করুন --</option>
+                  <option value="Cash">Cash A/C | নগদ</option>
+                  <option value="Sales">Sales A/C | বিক্রয়</option>
+                  <option value="Purchase">Purchase A/C | ক্রয়</option>
+                  <option value="Rahim">Rahim A/C | রহিম</option>
+                  <option value="Karim">Karim A/C | করিম</option>
+                  <option value="Rent Expense">Rent Expense A/C | ভাড়া ব্যয়</option>
+                  <option value="Furniture">Furniture A/C | আসবাবপত্র</option>
+                  <option value="Ali">Ali A/C | আলি</option>
+                  <option value="Drawings">Drawings A/C | ড্রইংস</option>
+                </select>
+              </div>
+              <div class="stack">
+                <label for="credit">Credit account | ক্রেডিট অ্যাকাউন্ট</label>
+                <select id="credit" aria-label="Credit account">
+                  <option value="">-- Select | নির্বাচন করুন --</option>
+                  <option value="Cash">Cash A/C | নগদ</option>
+                  <option value="Sales">Sales A/C | বিক্রয়</option>
+                  <option value="Purchase">Purchase A/C | ক্রয়</option>
+                  <option value="Rahim">Rahim A/C | রহিম</option>
+                  <option value="Karim">Karim A/C | করিম</option>
+                  <option value="Rent Expense">Rent Expense A/C | ভাড়া ব্যয়</option>
+                  <option value="Furniture">Furniture A/C | আসবাবপত্র</option>
+                  <option value="Ali">Ali A/C | আলি</option>
+                  <option value="Drawings">Drawings A/C | ড্রইংস</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="stack">
+                <label for="amount">Amount | পরিমাণ (৳)</label>
+                <input type="number" id="amount" min="1" step="1" placeholder="e.g., 5000" aria-label="Amount">
+              </div>
+              <div class="stack">
+                <label for="date">Date | তারিখ</label>
+                <input type="date" id="date" aria-label="Date">
+              </div>
+            </div>
+
+            <div class="stack">
+              <label for="narration">Narration (optional) | বিবরণ (ঐচ্ছিক)</label>
+              <input type="text" id="narration" placeholder="Short note | সংক্ষিপ্ত বিবরণ" aria-label="Narration">
+            </div>
+
+            <div class="row">
+              <button class="btn btn-success" onclick="submitAnswer()" title="Enter">Submit Answer | উত্তর জমা</button>
+              <button class="btn btn-ghost" onclick="resetForm()" title="Esc">Clear | পরিষ্কার</button>
+            </div>
+          </div>
+
+          <p id="feedback" class="note" role="status" aria-live="polite"></p>
+        </div>
+
+        <!-- Accounts -->
+        <div class="card accounts" aria-label="Accounts">
+          <h2>Accounts | অ্যাকাউন্টসমূহ</h2>
+          <p class="note">Add custom accounts to dropdowns. | নিজের অ্যাকাউন্ট যোগ করুন।</p>
+          <div class="row">
+            <button class="btn btn-accent" onclick="toggleAddPanel()">➕ Add Account | নতুন অ্যাকাউন্ট</button>
+            <div id="addPanel" class="row" style="display:none;">
+              <input type="text" id="newAccount" placeholder="Account name | অ্যাকাউন্টের নাম" aria-label="New account name">
+              <button class="btn btn-primary" onclick="addAccount()">Submit | সাবমিট</button>
+              <button class="btn btn-danger" onclick="toggleAddPanel()">Close | বন্ধ</button>
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <span class="badge">Active accounts | সক্রিয়</span>
+            <div id="accountList" class="note"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right column -->
+      <div class="stack">
+
+        <div class="card journal" aria-label="Journal entries">
+          <h2>Journal entries | জার্নাল এন্ট্রি</h2>
+          <table id="journalTable" aria-label="Journal table">
+            <tr>
+              <th>Date | তারিখ</th>
+              <th>Debit A/C | ডেবিট</th>
+              <th>Credit A/C | ক্রেডিট</th>
+              <th>Amount | পরিমাণ</th>
+              <th>Narration | বিবরণ</th>
+            </tr>
+          </table>
+          <p class="note">Double-entry: Debit equals Credit. | ডেবিট = ক্রেডিট।</p>
+        </div>
+
+        <div class="card ledger" aria-label="Ledger">
+          <h2>Ledger | লেজার</h2>
+          <table id="ledgerTable">
+            <tr><th>Account | অ্যাকাউন্ট</th><th>Debit (Dr) | ডেবিট</th><th>Credit (Cr) | ক্রেডিট</th></tr>
+          </table>
+        </div>
+
+        <div class="card trial" aria-label="Trial balance">
+          <h2>Trial balance | ট্রায়াল ব্যালান্স</h2>
+          <table id="trialTable">
+            <tr><th>Account | অ্যাকাউন্ট</th><th>Debit | ডেবিট</th><th>Credit | ক্রেডিট</th></tr>
+          </table>
+        </div>
+
+        <div class="card pl" aria-label="Profit and loss">
+          <h2>Profit & loss | লাভ-ক্ষতি</h2>
+          <table id="plTable">
+            <tr><th>Particulars | বিবরণ</th><th>Amount | পরিমাণ</th></tr>
+          </table>
+        </div>
+
+        <div class="card bs" aria-label="Balance sheet">
+          <h2>Balance sheet | ব্যালান্স শীট</h2>
+          <div class="row">
+            <div class="stack" style="flex:1">
+              <h3>Assets | সম্পদ</h3>
+              <table id="bsAssets">
+                <tr><th>Particulars | বিবরণ</th><th>Amount | পরিমাণ</th></tr>
+              </table>
+            </div>
+            <div class="stack" style="flex:1">
+              <h3>Liabilities & equity | দায় ও ইক্যুইটি</h3>
+              <table id="bsLiab">
+                <tr><th>Particulars | বিবরণ</th><th>Amount | পরিমাণ</th></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------------------------
+    // Question banks (3 demo each; add more later)
+    // ---------------------------
+    const beginnerBank = [
+      { id: 'B1', textEn: "You sold goods worth 5000৳ to Rahim (credit sale).", textBn: "আপনি রহিমের কাছে ৫০০০৳ পণ্য বিক্রি করেছেন (ক্রেডিট সেল)।", debit: "Rahim", credit: "Sales", amount: 5000, narration: "Sold goods to Rahim" },
+      { id: 'B2', textEn: "You purchased goods worth 3000৳ in cash.", textBn: "আপনি নগদে ৩০০০৳ পণ্য ক্রয় করেছেন।", debit: "Purchase", credit: "Cash", amount: 3000, narration: "Purchased goods in cash" },
+      { id: 'B3', textEn: "You received 4000৳ cash from Karim.", textBn: "আপনি করিমের কাছ থেকে ৪০০০৳ নগদ গ্রহণ করেছেন।", debit: "Cash", credit: "Karim", amount: 4000, narration: "Received cash from Karim" }
+    ];
+    const advancedBank = [
+      { id: 'A1', textEn: "You paid 2000৳ rent in cash.", textBn: "আপনি নগদে ২০০০৳ ভাড়া পরিশোধ করেছেন।", debit: "Rent Expense", credit: "Cash", amount: 2000, narration: "Paid rent in cash" },
+      { id: 'A2', textEn: "You purchased furniture worth 7000৳ on credit from Ali.", textBn: "আপনি আলি থেকে ৭০০০৳ আসবাবপত্র ক্রয় করেছেন (ক্রেডিটে)।", debit: "Furniture", credit: "Ali", amount: 7000, narration: "Purchased furniture on credit from Ali" },
+      { id: 'A3', textEn: "You withdrew 1500৳ cash for personal use.", textBn: "আপনি ব্যক্তিগত কাজে ১৫০০৳ নগদ উত্তোলন করেছেন।", debit: "Drawings", credit: "Cash", amount: 1500, narration: "Cash withdrawn for drawings" }
+    ];
+
+    // ---------------------------
+    // Global State
+    // ---------------------------
+    let level = 'Beginner';
+    let currentQ = null;
+    let ledger = {};                 // { AccountName: { debit: number, credit: number } }
+    let accounts = new Set(["Cash","Sales","Purchase","Rahim","Karim","Rent Expense","Furniture","Ali","Drawings"]);
+    let streak = 0;
+    let timerId = null;
+    let timeLeft = 0;                // seconds for Advanced mode
+
+    // Initialize
+    renderAccountList();
+    switchLevel();                   // sets level defaults and loads random question
+    updateLedger();
+    updateTrialBalance();
+    updateFinalAccounts();
+    updateStreak(0, true);
+
+    // ---------------------------
+    // Level / Question handling
+    // ---------------------------
+    function switchLevel() {
+      level = document.getElementById('levelSelect').value;
+      const autoBtn = document.getElementById('autoFillBtn');
+      if (level === 'Beginner') {
+        autoBtn.style.display = 'inline-flex';
+        clearTimer();
+      } else {
+        autoBtn.style.display = 'none';
+        startTimer(); // per question
+      }
+      randomQuestion();
+    }
+
+    function restartLevel() {
+      clearTimer();
+      streak = 0;
+      updateStreak(0, true);
+      ledger = {};
+      document.getElementById('journalTable').innerHTML =
+        "<tr><th>Date | তারিখ</th><th>Debit A/C | ডেবিট</th><th>Credit A/C | ক্রেডিট</th><th>Amount | পরিমাণ</th><th>Narration | বিবরণ</th></tr>";
+      updateLedger();
+      updateTrialBalance();
+      updateFinalAccounts();
+      resetForm();
+      switchLevel();
+    }
+
+    function getBank() {
+      return level === 'Beginner' ? beginnerBank : advancedBank;
+    }
+
+    function randomQuestion() {
+      const bank = getBank();
+      const idx = Math.floor(Math.random() * bank.length);
+      currentQ = bank[idx];
+      showQuestion(currentQ);
+      if (level === 'Advanced') startTimer(); else showTimer('—');
+    }
+
+    function nextQuestion() {
+      randomQuestion();
+      resetForm();
+    }
+
+    function showQuestion(q) {
+      document.getElementById('questionText').innerHTML =
+        `(${q.id}) ${q.textEn}<br>${q.textBn}`;
+    }
+
+    function applyQuestionDefaults() {
+      if (level !== 'Beginner') return; // safety
+      if (!currentQ) { alert("No question loaded | প্রশ্ন নেই"); return; }
+      setSelectValue('debit', currentQ.debit);
+      setSelectValue('credit', currentQ.credit);
+      document.getElementById('amount').value = currentQ.amount;
+      document.getElementById('narration').value = currentQ.narration;
+      if (!document.getElementById('date').value) {
+        document.getElementById('date').value = new Date().toISOString().slice(0,10);
+      }
+    }
+
+    // ---------------------------
+    // Timer (Advanced)
+    // ---------------------------
+    function startTimer() {
+      clearTimer();
+      timeLeft = 60;
+      showTimer(formatSeconds(timeLeft));
+      timerId = setInterval(() => {
+        timeLeft -= 1;
+        showTimer(formatSeconds(timeLeft));
+        if (timeLeft <= 0) {
+          clearTimer();
+          giveFeedback(false, "Time’s up! | সময় শেষ!");
+          updateStreak(0);
+          nextQuestion();
+        }
+      }, 1000);
+    }
+
+    function clearTimer() {
+      if (timerId) clearInterval(timerId);
+      timerId = null;
+      timeLeft = 0;
+      showTimer(level === 'Advanced' ? formatSeconds(0) : '—');
+    }
+
+    function showTimer(text) {
+      document.getElementById('timerDisplay').textContent = text;
+    }
+
+    function formatSeconds(s) {
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return `${m}:${String(sec).padStart(2,'0')}`;
+    }
+
+    // ---------------------------
+    // Entry submission and check
+    // ---------------------------
+    function submitAnswer() {
+      if (!currentQ) { alert("Load a question first | আগে প্রশ্ন লোড করুন"); return; }
+
+      const debit = document.getElementById('debit').value;
+      const credit = document.getElementById('credit').value;
+      const amount = Number(document.getElementById('amount').value);
+      const date = document.getElementById('date').value || new Date().toISOString().slice(0,10);
+      const narration = document.getElementById('narration').value.trim();
+
+      if (!debit || !credit) { alert("Select both accounts | উভয় অ্যাকাউন্ট নির্বাচন করুন"); return; }
+      if (debit === credit) { alert("Debit and Credit cannot be same | ডেবিট ও ক্রেডিট এক হতে পারে না"); return; }
+      if (!amount || amount <= 0) { alert("Enter a valid amount | সঠিক পরিমাণ লিখুন"); return; }
+
+      const correct = (normalize(debit) === normalize(currentQ.debit)) &&
+                      (normalize(credit) === normalize(currentQ.credit)) &&
+                      (amount === currentQ.amount);
+
+      if (correct) {
+        addJournalRow(date, debit, credit, amount, narration);
+        postToLedger(debit, credit, amount);
+        updateLedger(); updateTrialBalance(); updateFinalAccounts();
+
+        updateStreak(streak + 1);
+        giveFeedback(true, friendlyStreakMessage(streak));
+
+        if (level === 'Advanced') { nextQuestion(); }
+      } else {
+        giveFeedback(false, "Incorrect. Try again. | ভুল হয়েছে, আবার চেষ্টা করুন।");
+        updateStreak(0);
+      }
+    }
+
+    function normalize(s) { return String(s || '').trim().toLowerCase(); }
+
+    function addJournalRow(date, debit, credit, amount, narration) {
+      const j = document.getElementById('journalTable');
+      const row = j.insertRow(-1);
+      row.classList.add('highlight');
+      row.insertCell(0).innerText = date;
+      row.insertCell(1).innerText = `${debit} A/C Dr.`;
+      row.insertCell(2).innerText = `To ${credit} A/C`;
+      row.insertCell(3).innerText = `${amount}৳`;
+      row.insertCell(4).innerText = narration || "";
+    }
+
+    function postToLedger(debit, credit, amount) {
+      if (!ledger[debit]) ledger[debit] = {debit:0, credit:0};
+      if (!ledger[credit]) ledger[credit] = {debit:0, credit:0};
+      ledger[debit].debit += amount;
+      ledger[credit].credit += amount;
+    }
+
+    function giveFeedback(ok, msg) {
+      const el = document.getElementById('feedback');
+      el.textContent = (ok ? "✅ " : "❌ ") + msg;
+    }
+
+    // ---------------------------
+    // Streaks & messages
+    // ---------------------------
+    function updateStreak(value, force=false) {
+      streak = value;
+      document.getElementById('streakCount').textContent = streak;
+      document.getElementById('streakMsg').textContent = streakMessage(streak);
+    }
+
+    function streakMessage(n) {
+      if (n >= 100) return "Century Streak / Perfect 100 🏆";
+      if (n >= 50) return "Ultra Streak";
+      if (n >= 30) return "Mega Streak";
+      if (n >= 20) return "Hot Streak 🔥";
+      if (n >= 10) return "Streak ×10";
+      if (n >= 5)  return "Combo ×5";
+      if (n >= 3)  return "Hat-trick ✅";
+      if (n >= 2)  return "Double / Combo ×2";
+      if (n >= 1)  return "Good Start / ভালো শুরু";
+      return "-";
+    }
+
+    function friendlyStreakMessage(current) {
+      const nextValue = current + 1;
+      return streakMessage(nextValue);
+    }
+
+    // ---------------------------
+    // Add Account Panel
+    // ---------------------------
+    function toggleAddPanel() {
+      const panel = document.getElementById('addPanel');
+      panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
+    }
+
+    function addAccount() {
+      const name = document.getElementById('newAccount').value.trim();
+      if (!name) return;
+      accounts.add(name);
+      addToDropdown('debit', name);
+      addToDropdown('credit', name);
+      document.getElementById('newAccount').value = "";
+      renderAccountList();
+      alert("Account added | অ্যাকাউন্ট যোগ হয়েছে");
+    }
+
+    function addToDropdown(id, name) {
+      const sel = document.getElementById(id);
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = `${name} A/C | ${name} হিসাব`;
+      sel.appendChild(opt);
+    }
+
+    function renderAccountList() {
+      const listDiv = document.getElementById('accountList');
+      listDiv.innerHTML = Array.from(accounts).sort().map(a => `<span class="badge" style="margin-right:6px;">${a}</span>`).join("");
+    }
+
+    // ---------------------------
+    // Books: Ledger / Trial Balance / Final Accounts / Balance Sheet
+    // ---------------------------
+    function updateLedger() {
+      const table = document.getElementById('ledgerTable');
+      table.innerHTML = "<tr><th>Account | অ্যাকাউন্ট</th><th>Debit (Dr) | ডেবিট</th><th>Credit (Cr) | ক্রেডিট</th></tr>";
+      for (let acc in ledger) {
+        const d = ledger[acc].debit || 0;
+        const c = ledger[acc].credit || 0;
+        table.innerHTML += `<tr><td>${acc}</td><td>${d}</td><td>${c}</td></tr>`;
+      }
+    }
+
+    function updateTrialBalance() {
+      const table = document.getElementById('trialTable');
+      table.innerHTML = "<tr><th>Account | অ্যাকাউন্ট</th><th>Debit | ডেবিট</th><th>Credit | ক্রেডিট</th></tr>";
+      let totalDebit = 0, totalCredit = 0;
+      for (let acc in ledger) {
+        const d = ledger[acc].debit || 0;
+        const c = ledger[acc].credit || 0;
+        table.innerHTML += `<tr><td>${acc}</td><td>${d}</td><td>${c}</td></tr>`;
+        totalDebit += d;
+        totalCredit += c;
+      }
+      table.innerHTML += `<tr><td><b>Total | মোট</b></td><td><b>${totalDebit}</b></td><td><b>${totalCredit}</b></td></tr>`;
+    }
+
+    function updateFinalAccounts() {
+      const sales = ledger["Sales"] ? (ledger["Sales"].credit || 0) : 0;
+      const purchase = ledger["Purchase"] ? (ledger["Purchase"].debit || 0) : 0;
+      const netProfit = sales - purchase;
+
+      const pl = document.getElementById('plTable');
+      pl.innerHTML = "<tr><th>Particulars | বিবরণ</th><th>Amount | পরিমাণ</th></tr>";
+      pl.innerHTML += `<tr><td>Sales | বিক্রয়</td><td>${sales}</td></tr>`;
+      pl.innerHTML += `<tr><td>Purchase | ক্রয়</td><td>${purchase}</td></tr>`;
+      pl.innerHTML += `<tr><td><b>Net Profit | নিট লাভ</b></td><td><b>${netProfit}</b></td></tr>`;
+
+      function bal(name) {
+        const d = ledger[name] ? (ledger[name].debit || 0) : 0;
+        const c = ledger[name] ? (ledger[name].credit || 0) : 0;
+        return d - c;
+      }
+      const cashBal = bal("Cash");
+      const rahimBal = bal("Rahim");
+      const karimBal = bal("Karim");
+
+      const bsA = document.getElementById('bsAssets');
+      const bsL = document.getElementById('bsLiab');
+      bsA.innerHTML = "<tr><th>Particulars | বিবরণ</th><th>Amount | পরিমাণ</th></tr>";
+      bsL.innerHTML = "<tr><th>Particulars | বিবরণ</th><th>Amount | পরিমাণ</th></tr>";
+
+      if (cashBal > 0) bsA.innerHTML += `<tr><td>Cash Balance | নগদ</td><td>${cashBal}</td></tr>`;
+      if (rahimBal > 0) bsA.innerHTML += `<tr><td>Accounts Receivable (Rahim) | পাওনা (রহিম)</td><td>${rahimBal}</td></tr>`;
+      if (karimBal > 0) bsA.innerHTML += `<tr><td>Accounts Receivable (Karim) | পাওনা (করিম)</td><td>${karimBal}</td></tr>`;
+
+      if (cashBal < 0) bsL.innerHTML += `<tr><td>Bank Overdraft / Cash payable | নগদ দায়</td><td>${Math.abs(cashBal)}</td></tr>`;
+      if (rahimBal < 0) bsL.innerHTML += `<tr><td>Customer Credit (Rahim) | গ্রাহক দায় (রহিম)</td><td>${Math.abs(rahimBal)}</td></tr>`;
+      if (karimBal < 0) bsL.innerHTML += `<tr><td>Customer Credit (Karim) | গ্রাহক দায় (করিম)</td><td>${Math.abs(karimBal)}</td></tr>`;
+
+      bsL.innerHTML += `<tr><td>Owner's Equity (Net Profit) | মালিকানা (নিট লাভ)</td><td>${netProfit}</td></tr>`;
+    }
+
+    // ---------------------------
+    // Helpers
+    // ---------------------------
+    function resetForm() {
+      document.getElementById('debit').value = "";
+      document.getElementById('credit').value = "";
+      document.getElementById('amount').value = "";
+      document.getElementById('date').value = "";
+      document.getElementById('narration').value = "";
+    }
+
+    function setSelectValue(id, value) {
+      const sel = document.getElementById(id);
+      let found = false;
+      for (let i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === value) { found = true; break; }
+      }
+      if (!found) {
+        const opt = document.createElement('option');
+        opt.value = value;
+        opt.textContent = `${value} A/C | ${value} হিসাব`;
+        sel.appendChild(opt);
+        accounts.add(value);
+        renderAccountList();
+      }
+      sel.value = value;
+    }
+
+    // Keyboard shortcuts for PC
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key.toLowerCase() === 'r') { e.preventDefault(); restartLevel(); }
+      if (e.key.toLowerCase() === 'n') { e.preventDefault(); nextQuestion(); }
+      if (e.key === 'Enter') { e.preventDefault(); submitAnswer(); }
+      if (e.key.toLowerCase() === 'a' && level === 'Beginner') { e.preventDefault(); applyQuestionDefaults(); }
+      if (e.key === 'Escape') { e.preventDefault(); resetForm(); }
+    });
+  </script>
+</body>
+</html>
